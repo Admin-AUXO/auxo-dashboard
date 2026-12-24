@@ -1,0 +1,281 @@
+.funnel {
+  display: grid;
+  grid-template-columns: 3fr 3fr 5fr;
+  gap: var(--s5) var(--s8);
+}
+
+.funnel ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--s3) var(--s2);
+}
+
+.funnel li {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  min-inline-size: 0;
+  font-size: var(--t-sm);
+}
+
+.funnel li > b {
+  font: 800 var(--t-xl) / 1 var(--display);
+}
+
+.funnel .zero > b {
+  color: var(--subtle);
+}
+
+.doubt {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 2rem;
+  text-decoration: none;
+}
+
+.doubt__side {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.funnel .doubt {
+  order: 1;
+}
+
+.funnel .doubted > b,
+.bars--doubted .bar__mark,
+.bars--doubted .bar__top {
+  opacity: 0.5;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.field li {
+  display: flex;
+}
+
+.cell {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 1px solid var(--subtle);
+}
+
+a.cell:hover {
+  outline: 1px solid var(--fg);
+  outline-offset: 1px;
+}
+
+a.cell:focus-visible {
+  outline: 2px solid var(--lime);
+}
+
+.cell--drafted::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: -1px;
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  background: var(--lime);
+}
+
+.cell--contacted {
+  border: 2px solid var(--lime);
+}
+
+.cell--talking {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+
+.cell--held {
+  border-color: var(--faint);
+  background: var(--faint);
+}
+
+.cell--parked {
+  border: 1px dashed var(--faint);
+}
+
+.field__legend {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  margin-block-end: 0;
+}
+
+.field__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.field__legend b {
+  color: var(--fg);
+  font: 600 var(--t-sm) / 1.4 var(--mono);
+}
+
+.bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.bar__col {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 8.5rem 1.5rem;
+  min-inline-size: 0;
+}
+
+.bar__plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-block-end: 1px solid var(--border);
+}
+
+.bar__mark {
+  inline-size: min(60%, 1.75rem);
+  background: var(--lime);
+}
+
+.bar__col:hover .bar__mark,
+.bar__col:focus-visible .bar__mark {
+  background: var(--lime-hover);
+}
+
+.bar__col:hover .bar__plot,
+.bar__col:focus-visible .bar__plot {
+  background: var(--raised);
+}
+
+.bar__top {
+  margin-block-end: var(--s1);
+  font: 700 var(--t-xs) / 1 var(--mono);
+}
+
+.bar__tick {
+  align-self: end;
+  justify-self: center;
+  color: var(--subtle);
+  font: 500 var(--t-xs) / 1 var(--mono);
+  white-space: nowrap;
+}
+
+.bar__col:first-child .bar__tick {
+  justify-self: start;
+}
+
+.bar__col:last-child .bar__tick {
+  justify-self: end;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+}
+
+.chips__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-block-size: var(--target);
+  padding: 0 var(--s3);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  text-decoration: none;
+}
+
+.chip span {
+  color: var(--subtle);
+  font: 500 var(--t-xs) / 1 var(--mono);
+}
+
+.chip:hover {
+  border-color: var(--lime);
+  color: var(--fg);
+}
+
+.chip[aria-current] {
+  border-color: var(--lime);
+  color: var(--fg);
+  box-shadow: inset 0 -2px var(--lime);
+}
+
+.chips .search {
+  flex: 1 1 12rem;
+  max-inline-size: 20rem;
+  min-block-size: var(--target);
+}
+
+.showing {
+  margin-block: var(--s3) var(--s1);
+  color: var(--subtle);
+  font-size: var(--t-sm);
+}
+
+@media (width < 1240px) {
+  .funnel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .cell,
+  .cell::after {
+    forced-color-adjust: none;
+  }
+}
+
+@media (width < 700px) {
+  .funnel ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .doubt {
+    min-block-size: var(--target);
+  }
+
+  .chips {
+    gap: var(--s2);
+  }
+
+  .chips__group {
+    display: flex;
+    inline-size: 100%;
+  }
+
+  .chip {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .chips .search {
+    max-inline-size: none;
+  }
+
+  .bar__col {
+    grid-template-rows: 7rem 1.5rem;
+  }
+}

@@ -1,0 +1,19 @@
+.money__asks {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+}
+
+@media (width < 700px) {
+  .money__asks {
+    min-block-size: 2.75rem;
+  }
+
+  .grid--money .entry:has(> .act) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid--money .entry > .act {
+    justify-self: start;
+  }
+}

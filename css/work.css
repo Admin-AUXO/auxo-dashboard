@@ -1,0 +1,30 @@
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--s6) var(--s10);
+}
+
+.over {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.quiets {
+  grid-column: 1 / -1;
+  padding-inline: var(--pad);
+}
+
+.quiets > div {
+  scroll-margin-block-start: calc(var(--head) + var(--s4));
+}
+
+@media (width < 700px) {
+  .grid--work .entry:has(> .act) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid--work .entry > .act {
+    justify-self: start;
+  }
+}

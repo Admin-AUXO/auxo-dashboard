@@ -1,0 +1,14 @@
+{
+  "name": "AUXO",
+  "refreshSeconds": 300,
+  "auth": {
+    "mode": "github",
+    "org": "Admin-AUXO",
+    "dataRepos": {
+      "founder": "auxo-dashboard-data-founder",
+      "partner": "auxo-dashboard-data-partner"
+    },
+    "dataPath": "data.json",
+    "branch": "main"
+  }
+}

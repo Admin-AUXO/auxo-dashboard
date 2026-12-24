@@ -1,0 +1,21 @@
+.sect + .sect {
+  margin-block-start: var(--s8);
+}
+
+.sect[id] {
+  scroll-margin-block-start: calc(var(--head) + var(--s4));
+}
+
+.grid--systems > .span-half {
+  align-self: stretch;
+}
+
+@media (width < 700px) {
+  .grid--systems #incidents .entry:has(> .act) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid--systems #incidents .entry > .act {
+    justify-self: start;
+  }
+}
