@@ -588,6 +588,7 @@ dialog::backdrop {
 
 .card {
   grid-column: span 2;
+  align-self: stretch;
   min-inline-size: 0;
   padding: var(--s5) var(--pad) var(--pad);
   background: var(--surface);

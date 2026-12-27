@@ -1,4 +1,4 @@
-import { ago, copyButton, esc, link, shortDate, stamp } from "../kit.js";
+import { copyButton, esc, link, localDay, shortDate, stamp } from "../kit.js";
 import { badSources, glance, needs, takeaway } from "../model.js";
 import { SHORT, isOld } from "./shared.js";
 import { today } from "./today.js";
@@ -31,7 +31,7 @@ export function staleLine(d) {
   const [s] = badSources(d);
   const hours = (Date.now() - Date.parse(d.builtAt)) / 36e5;
   if (!s && hours < 24) return "";
-  const text = s ? `${SHORT[s.id] ?? s.name}: ${isOld(s) ? "an older reading is shown" : "not read"}` : `This page was built ${ago(d.builtAt)}`;
-  const fix = d.audience === "founder" ? copyButton("node Github/auxo-command/dashboard/build.mjs", "Copy the fix", "plainbtn") : "";
+  const text = s ? `${SHORT[s.id] ?? s.name}: ${isOld(s) ? "an older reading is shown" : "not read"}` : `Anything done since ${shortDate(localDay(new Date(d.builtAt)))} is not shown`;
+  const fix = d.audience === "founder" ? copyButton("node Github/auxo-command/dashboard/build.mjs", "Copy the rebuild command", "plainbtn") : "";
   return `<p class="behind">${stamp(s && !isOld(s) ? "reconnect" : "stale", "clay")}<span>${esc(text)}</span>${fix}</p>`;
 }

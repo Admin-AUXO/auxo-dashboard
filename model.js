@@ -1,4 +1,4 @@
-import { clip, daysSince, daysTo, dueText, localDay, plural, shortDate } from "./kit.js";
+import { clip, daysSince, daysTo, dueText, localDay, plural, rowId, shortDate } from "./kit.js";
 
 export { plural };
 
@@ -138,6 +138,45 @@ export const keyOf = {
   inbound: (r) => `lead ${r.received} ${r.row}`,
   byId: (x) => x.id,
 };
+
+const paceOf = (d) => {
+  const [goal] = d.goal?.measures ?? [];
+  if (!goal || goal.nowNumber === null || goal.targetNumber === null || !goal.by.dated) return { label: "Pace", value: null, note: "", href: "#/year/targets" };
+  const left = goal.targetNumber - goal.nowNumber;
+  const days = daysTo(goal.by.date);
+  const isMet = left <= 0;
+  const talks = (d.pmf?.conversations ?? []).map((c) => c.day).filter(Boolean).sort();
+  const age = talks.length ? daysSince(talks.at(-1)) : null;
+  const last = age === null ? "" : age > 0 ? `last held ${age}d ago` : "last held today";
+  const target = `${/proposed/i.test(d.goal.status) ? "proposed goal: " : ""}${goal.targetNumber} by ${shortDate(goal.by.date)}`;
+  const value = isMet ? "met" : days > 0 ? `${(left / Math.max(1, days / 7)).toFixed(1)} a week` : `${left} short`;
+  return { label: "Pace needed", value, note: join(target, last), href: "#/year/targets", isClear: isMet };
+};
+
+const runwayOf = (d) => {
+  if (!d.money) return { label: "Runway", value: null, note: "", href: "#/money/position" };
+  const isBlank = isUnrecorded(d.money.runway);
+  const ask = isBlank && d.decisions?.open.find((q) => q.id === "D-011");
+  const note = isBlank ? join(isUnrecorded(d.money.cash) ? "cash not recorded" : "", ask && ask.neededBy.dated ? `answer by ${shortDate(ask.neededBy.date)}` : "") : `cash ${clip(d.money.cash, 3)}`;
+  return { label: "Runway", value: isBlank ? "Unknown" : clip(d.money.runway, 3), note, href: ask ? `#/today/${rowId(ask.id)}` : "#/money/position", isBad: isBlank };
+};
+
+const outreachOf = (d) => {
+  const sent = d.pipeline.outreach?.sent ?? null;
+  const ready = d.pipeline.outreach?.byStatus?.["Draft ready"] ?? 0;
+  const last = d.pipeline.sending?.lastSent;
+  return { label: "Outreach", value: sent === null ? null : `${sent} sent`, note: join(ready ? `${plural(ready, "draft")} ready` : "", last ? `last email ${shortDate(last)}` : ""), href: "#/pipeline/prospects", isBad: sent === 0 && ready > 0 };
+};
+
+const exposureOf = (d) => {
+  if (!d.incidents) return { label: "Security", value: null, note: "", href: "#/systems/incidents" };
+  const open = (d.incidents.every ?? d.incidents.open).filter((i) => i.kind === "security");
+  const isShown = d.incidents.open.includes(open[0]);
+  const isClear = !open.length && isFresh(d, "register:incidents");
+  return { label: "Security", value: open.length ? `${open.length} open` : isClear ? "Clear" : "None read", note: open.length ? clip(open[0].what) : "", href: isShown ? `#/systems/${rowId(keyOf.incident(open[0]))}` : "#/systems/incidents", isBad: open.length > 0, isClear };
+};
+
+export const vitals = (d) => (d.audience === "founder" ? [paceOf(d), runwayOf(d), outreachOf(d), exposureOf(d)] : []);
 
 export function entries(d) {
   const { waiting } = needs(d);

@@ -11,7 +11,7 @@ function verdict(d) {
   const stale = d.work ? streams(d).filter(isStale).length : null;
   const fact = (part, n, words, shown = n) => `<li><a href="#/week/${part}"><b>${n === null ? missing() : esc(shown)}</b> <span>${esc(words)}</span></a></li>`;
   const list = [
-    fact("inputs", held, held === 1 && !goal ? "conversation" : "conversations", goal ? `${held} of ${goal}` : held),
+    fact("inputs", held, goal ? `conversations by ${shortDate(mark.day)}` : held === 1 ? "conversation" : "conversations", goal ? `${held} of ${goal}` : held),
     fact("inputs", sent, sent === 1 ? "email sent" : "emails sent"),
     d.audience === "founder" ? fact("decide-week", due, due === 1 ? "decision this week" : "decisions this week") : "",
     fact("load", stale, stale === 1 ? "stale stream" : "stale streams"),
@@ -94,9 +94,9 @@ function sinceCard(d) {
   const height = (n) => (n === null ? 0 : Math.round((n / t.scale) * 100));
   const start = t.list.flatMap((x) => x.days.filter((y) => y.value !== null).map((y) => y.date)).sort()[0];
   if (t.isShort) {
-    const starts = `comparison starts ${shortDate(new Date(Date.parse(t.first) + 7 * 864e5).toISOString().slice(0, 10))}`;
-    const wait = (x) => `<li class="wait"><span class="trend__label">${esc(x.label)}</span><span class="dots" aria-hidden="true"></span><span class="trend__change">${esc(starts)}</span><b>${esc(x.now)}</b></li>`;
-    return card(`${head("Since last week")}<ul class="trends">${t.list.map(wait).join("")}</ul>`, full("since"));
+    const starts = `Comparison starts ${shortDate(new Date(Date.parse(t.first) + 7 * 864e5).toISOString().slice(0, 10))}`;
+    const wait = (x) => `<li class="wait"><span class="trend__label">${esc(x.label)}</span><span class="dots" aria-hidden="true"></span><b>${esc(x.now)}</b></li>`;
+    return card(`${head("Since last week", { side: quiet(starts) })}<ul class="trends">${t.list.map(wait).join("")}</ul>`, full("since"));
   }
   const row = (x) => {
     const change = x.change === null ? "first reading" : x.change === 0 ? "no change" : `${x.change > 0 ? "+" : "−"}${Math.abs(x.change)}`;

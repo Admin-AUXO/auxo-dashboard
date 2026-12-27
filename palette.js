@@ -2,16 +2,17 @@ import { deadlines, keyOf, namesIn, needs, streams } from "./model.js";
 import { clip, daysSince, dueText, rowId } from "./kit.js";
 
 const SECTIONS = {
-  today: [["due", "Due"], ["decide", "Decide"]],
-  week: [["inputs", "Inputs"], ["hypotheses", "Hypotheses"], ["scorecard", "Scorecard"], ["experiments", "Experiments"], ["load", "Work load"], ["since", "Since last week"], ["decided", "Decided"]],
+  today: [["vitals", "Vitals"], ["due", "Due"], ["decide", "Decide"]],
+  week: [["inputs", "Inputs"], ["decide-week", "Decide this week"], ["hypotheses", "Hypotheses"], ["scorecard", "Scorecard"], ["experiments", "Experiments"], ["load", "Work load"], ["since", "Since last week"], ["decided", "Decided"]],
   year: [["targets", "Year targets"], ["bands", "The four quarters"], ["rhythm", "Rhythm"]],
   pipeline: [["funnel", "Funnel"], ["applications", "Applications"], ["prospects", "Prospects"], ["conversations", "Conversations"], ["sessions", "Weekly sessions"], ["sending", "Sending"], ["outreach", "Outreach"]],
   work: [["clients", "Clients"], ["now", "Now"], ["next", "Next"], ["waiting", "Waiting"], ["later", "Later"], ["done", "Done"]],
-  money: [["first", "First step"], ["position", "Position"], ["costs", "Running costs"], ["tools", "Tools"]],
-  systems: [["incidents", "Incidents"], ["jobs", "Jobs"], ["sources", "Sources"], ["repositories", "Repositories"]],
+  money: [["first", "First step"], ["position", "Position"], ["costs", "Running costs"], ["invoiced", "Invoiced"], ["tools", "Tools"]],
+  systems: [["incidents", "Incidents"], ["jobs", "Jobs"], ["site", "Site"], ["sources", "Sources"], ["repositories", "Repositories"]],
 };
-const FOUNDERS_ONLY = new Set(["decide", "decided", "prospects", "sending", "clients", "rhythm"]);
+const FOUNDERS_ONLY = new Set(["vitals", "decide", "decide-week", "decided", "prospects", "sending", "clients", "rhythm"]);
 
+const OPTIONAL = new Set(["next", "waiting", "later", "done"]);
 const ownedBy = (d, owner) => namesIn(d, owner ?? "").join(", ");
 
 export const opening = (index, rows = 8) => [...index.filter((x) => x.isAct).slice(0, rows - 1), ...index.filter((x) => x.kind === "page")];
@@ -37,12 +38,13 @@ export function paletteIndex(d, pages) {
   const to = (page, key) => `#/${page}/${rowId(key)}`;
   const inboundOwner = d.obligations?.dated.find((o) => o.inbound)?.owner;
   const rows = (list, kind, page, key, label, hint, owner = (x) => x.owner) => (list ?? []).map((x) => ({ kind, label: label(x), hint: hint(x), owner: ownedBy(d, owner(x)), href: to(page, key(x)) }));
+  const isDrawn = (page, id) => page !== "work" || !OPTIONAL.has(id) || streams(d).some((s) => s.stage === id);
   const act = (list) => list.map((x) => ({ ...x, isAct: true }));
   const due = (list) => rows(list, "deadline", "today", keyOf.duty, (o) => o.title, (o) => clip(dueText(o.due)));
   const applicant = (r) => d.pipeline.applicants?.[r.row]?.person;
   return [
     ...pages.map((p) => ({ kind: "page", label: p.label, hint: "", href: `#/${p.id}` })),
-    ...pages.flatMap((p) => SECTIONS[p.id].filter(([id]) => isFounder || !FOUNDERS_ONLY.has(id)).map(([id, label]) => ({ kind: "section", label, hint: p.label, href: `#/${p.id}/${id}` }))),
+    ...pages.flatMap((p) => SECTIONS[p.id].filter(([id]) => (isFounder || !FOUNDERS_ONLY.has(id)) && isDrawn(p.id, id)).map(([id, label]) => ({ kind: "section", label, hint: p.label, href: `#/${p.id}/${id}` }))),
     ...act(rows(waiting, "deadline", "today", keyOf.waiting, () => "Reply to the application", (w) => (w.received ? `${daysSince(w.received)}d waiting` : "waiting"), () => inboundOwner)),
     ...act(due(late)),
     ...due([...soon, ...later]),
